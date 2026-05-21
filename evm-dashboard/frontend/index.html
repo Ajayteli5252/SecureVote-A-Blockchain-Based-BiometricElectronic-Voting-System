@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EVM Dashboard - Electronic Voting Machine Admin Panel</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="wrapper">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-poll"></i> EVM SYSTEM</h3>
+                <button class="btn-close-sidebar d-lg-none" id="closeSidebar">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <ul class="sidebar-menu">
+                <li class="menu-item active">
+                    <a href="#dashboard" class="menu-link" data-section="dashboard">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#results" class="menu-link" data-section="results">
+                        <i class="fas fa-poll-h"></i>
+                        <span>Live Results</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#analytics" class="menu-link" data-section="analytics">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Analytics</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#logs" class="menu-link" data-section="logs">
+                        <i class="fas fa-history"></i>
+                        <span>Voter Logs</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#status" class="menu-link" data-section="status">
+                        <i class="fas fa-heartbeat"></i>
+                        <span>System Status</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#export" class="menu-link" data-section="export">
+                        <i class="fas fa-download"></i>
+                        <span>Export Data</span>
+                    </a>
+                </li>
+                <li class="menu-item">
+                    <a href="#settings" class="menu-link" data-section="settings">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </li>
+                <li class="menu-divider"></li>
+                <li class="menu-item">
+                    <a href="#logout" class="menu-link" id="logoutBtn">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Overlay for mobile sidebar -->
+        <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+        <!-- Main Content -->
+        <div class="main-wrapper">
+            <!-- Top Navbar -->
+            <nav class="navbar navbar-expand-lg navbar-dark top-navbar">
+                <div class="container-fluid">
+                    <button class="btn btn-toggle-sidebar d-lg-none" id="toggleSidebar">
+                        <i class="fas fa-bars"></i>
+                    </button>
+
+                    <span class="navbar-brand">
+                        <span id="pageTitle">Electronic Voting Machine Dashboard</span>
+                    </span>
+
+                    <div class="navbar-tools ms-auto">
+                        <!-- Dark Mode Toggle -->
+                        <button class="btn btn-icon" id="darkModeToggle" title="Toggle Dark Mode">
+                            <i class="fas fa-moon"></i>
+                        </button>
+
+                        <!-- Server Status -->
+                        <span class="status-badge ms-3">
+                            <span class="status-dot" id="serverStatusDot"></span>
+                            <span id="serverStatus">Connecting...</span>
+                        </span>
+
+                        <!-- User Profile -->
+                        <div class="nav-item dropdown ms-3">
+                            <button class="btn btn-profile" id="profileDropdown" data-bs-toggle="dropdown">
+                                <i class="fas fa-user-circle"></i>
+                                <span>Admin</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-user"></i> Profile</a></li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-key"></i> Change Password</a>
+                                </li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li><a class="dropdown-item" href="#"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </nav>
+
+            <!-- Page Content -->
+            <div class="page-content">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="content-section active">
+                    <!-- Top Stats Row -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon bg-primary">
+                                    <i class="fas fa-vote-yea"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Total Votes</p>
+                                    <h3 class="stat-value" id="totalVotes">0</h3>
+                                    <small class="stat-change">Confirmed</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon bg-success">
+                                    <i class="fas fa-fingerprint"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Total Scans</p>
+                                    <h3 class="stat-value" id="totalScans">0</h3>
+                                    <small class="stat-change">All Attempts</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon bg-warning">
+                                    <i class="fas fa-users"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">Registered Voters</p>
+                                    <h3 class="stat-value" id="registeredVoters">0</h3>
+                                    <small class="stat-change">In Database</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-3">
+                            <div class="stat-card">
+                                <div class="stat-icon bg-info">
+                                    <i class="fas fa-bullseye"></i>
+                                </div>
+                                <div class="stat-content">
+                                    <p class="stat-label">System Accuracy</p>
+                                    <h3 class="stat-value" id="authAccuracy">0%</h3>
+                                    <small class="stat-change">Auth Success Rate</small>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- System Status Row -->
+                    <div class="row g-4 mb-4">
+                        <div class="col-md-4">
+                            <div class="status-card" style="border-left: 4px solid #0ea5e9;">
+                                <h5 class="card-title"><i class="fas fa-fingerprint" style="color: #0ea5e9;"></i>
+                                    Biometric Sensor</h5>
+                                <div class="status-content">
+                                    <div class="d-flex align-items-center mb-2 mt-2">
+                                        <div class="pulse-ring me-3"></div>
+                                        <span class="fs-5 fw-bold" style="color: #0ea5e9;">Scanner Active</span>
+                                    </div>
+                                    <p class="mt-3 mb-0">
+                                        <small class="text-muted">Status: <strong class="text-dark">Ready for Next
+                                                Voter</strong></small>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="status-card" style="border-left: 4px solid #10b981;">
+                                <h5 class="card-title"><i class="fas fa-shield-alt" style="color: #10b981;"></i>
+                                    Security Engine</h5>
+                                <div class="status-content">
+                                    <div class="d-flex align-items-center mb-2 mt-2">
+                                        <i class="fas fa-check-circle fs-4 me-2 text-success"></i>
+                                        <span class="fs-5 fw-bold text-success">Anti-Fraud ON</span>
+                                    </div>
+                                    <p class="mt-3 mb-0">
+                                        <small class="text-muted">Threats Blocked: <strong id="blockedThreats"
+                                                class="text-danger">0</strong></small>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <div class="status-card" style="border-left: 4px solid #8b5cf6;">
+                                <h5 class="card-title"><i class="fas fa-server" style="color: #8b5cf6;"></i> EVM Node
+                                    Status</h5>
+                                <div class="status-content">
+                                    <div class="d-flex align-items-center mb-2 mt-2">
+                                        <i class="fas fa-wifi fs-4 me-2" style="color: #8b5cf6;"></i>
+                                        <span class="fs-5 fw-bold" style="color: #8b5cf6;">ESP32 Node 1</span>
+                                    </div>
+                                    <p class="mt-3 mb-0 d-flex justify-content-between">
+                                        <small class="text-muted">Sync: <strong
+                                                class="text-dark">Real-time</strong></small>
+                                        <small class="text-muted">Last Vote: <strong
+                                                id="lastVoteAgo">--</strong></small>
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Charts Row -->
+                    <div class="row g-4">
+                        <div class="col-lg-7">
+                            <div class="chart-card">
+                                <h5 class="card-title"><i class="fas fa-chart-bar"></i> Vote Comparison</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="barChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-5">
+                            <div class="chart-card">
+                                <h5 class="card-title"><i class="fas fa-chart-pie"></i> Vote Distribution</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="pieChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Candidates Cards -->
+                    <h5 class="mt-5 mb-3"><i class="fas fa-users"></i> Candidate Details</h5>
+                    <div class="row g-3" id="candidatesContainer">
+                        <!-- Candidate cards will be inserted here -->
+                    </div>
+                </section>
+
+                <!-- Results Section -->
+                <section id="results-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-poll-h"></i> Live Voting Results</h4>
+                    </div>
+                    <div class="row g-4" id="resultsContainer">
+                        <!-- Results will be inserted here -->
+                    </div>
+                </section>
+
+                <!-- Analytics Section -->
+                <section id="analytics-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-chart-pie"></i> Analytics & Insights</h4>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-lg-8">
+                            <div class="chart-card">
+                                <h5 class="card-title">Vote Trend Analysis</h5>
+                                <div class="chart-wrapper">
+                                    <canvas id="trendChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-4">
+                            <div class="chart-card">
+                                <h5 class="card-title">Vote Statistics</h5>
+                                <div id="analyticsStats"></div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Logs Section -->
+                <section id="logs-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-history"></i> Voter Logs</h4>
+                    </div>
+
+                    <style>
+                        /* Scoped styles for Voter Logs section (keeps styling local and modern) */
+                        #voterSummary {
+                            margin-bottom: 1.5rem;
+                        }
+
+                        .voter-card {
+                            border-radius: 0.6rem;
+                            padding: 1rem;
+                            background: #fff;
+                            box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+                            display: flex;
+                            align-items: center;
+                            gap: 0.75rem;
+                            min-height: 88px;
+                        }
+
+                        .voter-card .icon {
+                            width: 48px;
+                            height: 48px;
+                            border-radius: 12px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            color: #fff;
+                            font-size: 1.15rem;
+                        }
+
+                        .voter-card .meta {
+                            flex: 1;
+                        }
+
+                        .voter-card .meta .title {
+                            font-size: 0.9rem;
+                            color: #6b7280;
+                            margin: 0;
+                        }
+
+                        .voter-card .meta .count {
+                            font-size: 1.5rem;
+                            font-weight: 700;
+                            margin: 0.15rem 0 0;
+                        }
+
+                        .voter-card .meta .small {
+                            font-size: 0.8rem;
+                            color: #9ca3af;
+                        }
+
+                        .card-grid {
+                            gap: 1rem;
+                        }
+
+                        @media (min-width:768px) {
+                            .card-grid {
+                                display: grid;
+                                grid-template-columns: repeat(4, 1fr);
+                            }
+                        }
+
+                        @media (max-width:767px) {
+                            .card-grid {
+                                display: grid;
+                                grid-template-columns: repeat(2, 1fr);
+                                gap: 0.75rem;
+                            }
+                        }
+
+                        /* Table adjustments */
+                        .voter-table-wrapper {
+                            overflow-x: auto;
+                        }
+
+                        .status-badge {
+                            padding: 0.35rem 0.55rem;
+                            border-radius: 999px;
+                            font-size: 0.8rem;
+                            color: #fff;
+                            display: inline-block;
+                        }
+
+                        .status-valid {
+                            background: #10b981;
+                        }
+
+                        .status-multi {
+                            background: #f59e0b;
+                        }
+
+                        .status-invalid {
+                            background: #ef4444;
+                        }
+
+                        .status-out {
+                            background: #3b82f6;
+                        }
+
+                        /* Modal detail rows */
+                        .voter-detail-row {
+                            display: flex;
+                            justify-content: space-between;
+                            gap: 0.5rem;
+                            margin-bottom: 0.5rem;
+                        }
+
+                        .voter-detail-row strong {
+                            min-width: 140px;
+                            display: inline-block;
+                            color: #374151;
+                        }
+
+                        .voter-detail-val {
+                            color: #111827;
+                        }
+
+                        /* Enhanced Modal Styling */
+                        .voter-modal-content {
+                            border-radius: 16px;
+                            border: none;
+                            overflow: hidden;
+                            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+                            transform: scale(0.95);
+                            opacity: 0;
+                            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+                        }
+
+                        .modal.show .voter-modal-content {
+                            transform: scale(1);
+                            opacity: 1;
+                        }
+
+                        .modal-header-custom {
+                            background: linear-gradient(135deg, #1e293b, #0f172a);
+                            color: white;
+                            border-bottom: none;
+                            padding: 1.5rem;
+                            position: relative;
+                            text-align: center;
+                        }
+
+                        .modal-header-custom .btn-close {
+                            filter: invert(1) grayscale(100%) brightness(200%);
+                            opacity: 0.8;
+                            z-index: 10;
+                        }
+
+                        .voter-profile-icon {
+                            width: 64px;
+                            height: 64px;
+                            border-radius: 50%;
+                            background: rgba(255, 255, 255, 0.1);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            font-size: 2rem;
+                            margin: 0 auto 1rem auto;
+                            color: #38bdf8;
+                            box-shadow: 0 0 20px rgba(56, 189, 248, 0.2);
+                        }
+
+                        .modal-body-custom {
+                            padding: 0;
+                            background: #f8fafc;
+                        }
+
+                        .voter-details-grid {
+                            display: grid;
+                            grid-template-columns: 1fr 1fr;
+                            gap: 1px;
+                            background: #e2e8f0;
+                        }
+
+                        .detail-box {
+                            background: white;
+                            padding: 1.25rem;
+                            display: flex;
+                            flex-direction: column;
+                            text-align: left;
+                        }
+
+                        .detail-box.full-width {
+                            grid-column: 1 / -1;
+                        }
+
+                        .detail-label {
+                            font-size: 0.75rem;
+                            text-transform: uppercase;
+                            letter-spacing: 0.05em;
+                            color: #64748b;
+                            margin-bottom: 0.5rem;
+                            font-weight: 600;
+                        }
+
+                        .detail-value {
+                            font-size: 1rem;
+                            color: #0f172a;
+                            font-weight: 600;
+                        }
+
+                        /* Pulse Animation for Biometric Sensor */
+                        .pulse-ring {
+                            width: 14px;
+                            height: 14px;
+                            background: #0ea5e9;
+                            border-radius: 50%;
+                            position: relative;
+                        }
+
+                        .pulse-ring::after {
+                            content: '';
+                            position: absolute;
+                            left: -4px;
+                            top: -4px;
+                            right: -4px;
+                            bottom: -4px;
+                            border-radius: 50%;
+                            border: 2px solid rgba(14, 165, 233, 0.6);
+                            animation: pulse-animation 1.5s linear infinite;
+                        }
+
+                        @keyframes pulse-animation {
+                            0% {
+                                transform: scale(0.8);
+                                opacity: 1;
+                            }
+
+                            100% {
+                                transform: scale(1.8);
+                                opacity: 0;
+                            }
+                        }
+                    </style>
+
+                    <!-- Summary Cards -->
+                    <div id="voterSummary" class="card-grid mb-4">
+                        <div class="voter-card" id="card-valid">
+                            <div class="icon" style="background:linear-gradient(135deg,#06b6d4,#0891b2);"><i
+                                    class="fas fa-user-check"></i></div>
+                            <div class="meta">
+                                <p class="title">Valid Votes</p>
+                                <h3 class="count" id="validCount">0</h3>
+                                <div class="small">Voters who voted only once</div>
+                            </div>
+                        </div>
+
+                        <div class="voter-card" id="card-multi">
+                            <div class="icon" style="background:linear-gradient(135deg,#f59e0b,#d97706);"><i
+                                    class="fas fa-user-clock"></i></div>
+                            <div class="meta">
+                                <p class="title">Multiple Vote Attempts</p>
+                                <h3 class="count" id="multiCount">0</h3>
+                                <div class="small">Users who attempted &gt;1 times</div>
+                            </div>
+                        </div>
+
+                        <div class="voter-card" id="card-invalid">
+                            <div class="icon" style="background:linear-gradient(135deg,#ef4444,#b91c1c);"><i
+                                    class="fas fa-user-slash"></i></div>
+                            <div class="meta">
+                                <p class="title">Invalid Voters</p>
+                                <h3 class="count" id="invalidCount">0</h3>
+                                <div class="small">Not present in voter DB</div>
+                            </div>
+                        </div>
+
+                        <div class="voter-card" id="card-out">
+                            <div class="icon" style="background:linear-gradient(135deg,#3b82f6,#1e40af);"><i
+                                    class="fas fa-globe-americas"></i></div>
+                            <div class="meta">
+                                <p class="title">Out of Region Votes</p>
+                                <h3 class="count" id="outCount">0</h3>
+                                <div class="small">Votes from outside allowed region</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Table -->
+                    <div class="voter-table-wrapper">
+                        <table class="table table-hover align-middle">
+                            <thead class="table-light">
+                                <tr>
+                                    <th>Voter ID</th>
+                                    <th>Name</th>
+                                    <th>Status</th>
+                                    <th>Time</th>
+                                    <th style="width:110px;text-align:center">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logsTableBody">
+                                <tr>
+                                    <td colspan="5" class="text-center text-muted py-4">No voter logs yet</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Enhanced Modal for Voter Details -->
+                    <div class="modal fade" id="voterDetailModal" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content voter-modal-content">
+                                <div class="modal-header-custom">
+                                    <button type="button" class="btn-close position-absolute top-0 end-0 m-3"
+                                        data-bs-dismiss="modal" aria-label="Close"></button>
+                                    <div class="voter-profile-icon"><i class="fas fa-fingerprint"></i></div>
+                                    <h4 class="mb-0" id="detailName" style="font-weight: 700; letter-spacing: -0.02em;">
+                                        Voter Name</h4>
+                                    <div class="text-white-50 small mt-1">VOTER ID: <span id="detailId"
+                                            style="font-weight: 600; color: #38bdf8;">--</span></div>
+                                </div>
+                                <div class="modal-body-custom">
+                                    <div class="voter-details-grid">
+                                        <div class="detail-box">
+                                            <div class="detail-label"><i class="fas fa-shield-alt text-muted"></i> Auth
+                                                Status</div>
+                                            <div class="detail-value" id="detailStatus">—</div>
+                                        </div>
+                                        <div class="detail-box">
+                                            <div class="detail-label"><i class="far fa-clock text-muted"></i> Timestamp
+                                            </div>
+                                            <div class="detail-value" id="detailTime" style="font-size: 0.9rem;">—</div>
+                                        </div>
+                                        <div class="detail-box">
+                                            <div class="detail-label"><i class="fas fa-map-marker-alt text-muted"></i>
+                                                Location / Node</div>
+                                            <div class="detail-value" id="detailLoc">Local EVM Unit 1</div>
+                                        </div>
+                                        <div class="detail-box">
+                                            <div class="detail-label"><i class="fas fa-history text-muted"></i> Vote
+                                                Attempts</div>
+                                            <div class="detail-value" id="detailAttempts">—</div>
+                                        </div>
+                                        <div class="detail-box full-width"
+                                            style="border-top: 1px solid #e2e8f0; background: #f8fafc;">
+                                            <div class="detail-label"><i class="fas fa-flag text-muted"></i> Security
+                                                Flag / System Note</div>
+                                            <div class="detail-value" id="detailFlag"
+                                                style="font-size: 0.95rem; line-height: 1.4;">None</div>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="modal-footer"
+                                    style="border-top: none; background: #f8fafc; padding: 1.25rem;">
+                                    <button type="button" class="btn btn-dark w-100" data-bs-dismiss="modal"
+                                        style="border-radius: 8px; font-weight: 600; padding: 0.6rem; letter-spacing: 0.02em;">Close
+                                        Details</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Old inline dummy script removed — now using live backend data via dashboard.js -->
+                </section>
+
+                <!-- System Status Section -->
+                <section id="status-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-heartbeat"></i> System Health Monitor</h4>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-4">
+                            <div class="health-card">
+                                <h6>Node.js Server</h6>
+                                <div class="health-bar">
+                                    <div class="health-indicator" id="serverHealth"></div>
+                                    <span id="serverHealthText">Checking...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="health-card">
+                                <h6>MySQL Database</h6>
+                                <div class="health-bar">
+                                    <div class="health-indicator" id="dbHealth"></div>
+                                    <span id="dbHealthText">Checking...</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="health-card">
+                                <h6>Blockchain Security</h6>
+                                <div class="health-bar">
+                                    <div class="health-indicator" id="bcHealth" style="background: #10b981;"></div>
+                                    <span id="bcHealthText">Active & Verified</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Blockchain Section -->
+                <section id="blockchain-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-link"></i> Secure Blockchain Ledger</h4>
+                        <div class="bc-badge" id="bcStatusBadge">Chain Verified <i class="fas fa-check-circle"></i>
+                        </div>
+                    </div>
+
+                    <div class="bc-summary-row mb-4">
+                        <div class="bc-mini-card">
+                            <span class="lbl">Total Blocks</span>
+                            <span class="val" id="bcTotalBlocks">0</span>
+                        </div>
+                        <div class="bc-mini-card">
+                            <span class="lbl">Last Block Hash</span>
+                            <span class="val mono" id="bcLastHash">--</span>
+                        </div>
+                    </div>
+
+                    <div class="bc-explorer">
+                        <div class="bc-explorer-header">
+                            <span>Live Block Stream</span>
+                            <button class="btn btn-sm btn-outline-info" onclick="refreshBlockchain()">
+                                <i class="fas fa-sync-alt"></i> Verify Chain
+                            </button>
+                        </div>
+                        <div class="bc-stream" id="bcStream">
+                            <!-- Blocks injected here -->
+                            <div class="bc-loading">Loading secure ledger...</div>
+                        </div>
+                    </div>
+
+                    <style>
+                        .bc-badge {
+                            background: rgba(16, 185, 129, 0.15);
+                            color: #10b981;
+                            padding: 6px 14px;
+                            border-radius: 99px;
+                            font-size: 0.85rem;
+                            font-weight: 700;
+                            border: 1px solid rgba(16, 185, 129, 0.3);
+                        }
+
+                        .bc-summary-row {
+                            display: grid;
+                            grid-template-columns: 1fr 3fr;
+                            gap: 1rem;
+                        }
+
+                        .bc-mini-card {
+                            background: white;
+                            padding: 1rem;
+                            border-radius: 12px;
+                            border: 1px solid #e2e8f0;
+                            display: flex;
+                            flex-direction: column;
+                        }
+
+                        .bc-mini-card .lbl {
+                            font-size: 0.75rem;
+                            color: #64748b;
+                            text-transform: uppercase;
+                            letter-spacing: 0.05em;
+                            margin-bottom: 4px;
+                        }
+
+                        .bc-mini-card .val {
+                            font-size: 1.1rem;
+                            font-weight: 700;
+                            color: #0f172a;
+                        }
+
+                        .bc-mini-card .mono {
+                            font-family: 'Courier New', Courier, monospace;
+                            font-size: 0.85rem;
+                            color: #3b82f6;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                        }
+
+                        .bc-explorer {
+                            background: #0f172a;
+                            border-radius: 16px;
+                            overflow: hidden;
+                            border: 1px solid #1e293b;
+                        }
+
+                        .bc-explorer-header {
+                            background: #1e293b;
+                            padding: 12px 20px;
+                            display: flex;
+                            justify-content: space-between;
+                            align-items: center;
+                            color: #94a3b8;
+                            font-weight: 600;
+                            font-size: 0.9rem;
+                        }
+
+                        .bc-stream {
+                            padding: 20px;
+                            display: flex;
+                            flex-direction: column;
+                            gap: 12px;
+                            max-height: 400px;
+                            overflow-y: auto;
+                        }
+
+                        .bc-block {
+                            background: #1e293b;
+                            border: 1px solid #334155;
+                            border-radius: 10px;
+                            padding: 15px;
+                            display: grid;
+                            grid-template-columns: 80px 1fr;
+                            gap: 15px;
+                            transition: transform 0.2s;
+                        }
+
+                        .bc-block:hover {
+                            transform: translateX(5px);
+                            border-color: #3b82f6;
+                        }
+
+                        .bc-block-num {
+                            background: #3b82f6;
+                            color: white;
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                            border-radius: 8px;
+                            font-weight: 800;
+                            font-size: 1.2rem;
+                        }
+
+                        .bc-block-details {
+                            color: #f1f5f9;
+                            font-size: 0.85rem;
+                        }
+
+                        .bc-block-hash {
+                            font-family: monospace;
+                            color: #38bdf8;
+                            margin-bottom: 4px;
+                            display: block;
+                            overflow: hidden;
+                            text-overflow: ellipsis;
+                            white-space: nowrap;
+                        }
+
+                        .bc-block-data {
+                            color: #94a3b8;
+                            font-size: 0.8rem;
+                            background: rgba(0, 0, 0, 0.2);
+                            padding: 5px 10px;
+                            border-radius: 4px;
+                            margin-top: 5px;
+                        }
+
+                        .bc-loading {
+                            color: #64748b;
+                            text-align: center;
+                            padding: 40px;
+                        }
+                    </style>
+                </section>
+
+
+                <!-- Export Section -->
+                <section id="export-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-download"></i> Export Data</h4>
+                    </div>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <div class="export-card">
+                                <i class="fas fa-file-csv"></i>
+                                <h5>Export as CSV</h5>
+                                <p>Download all voting data in CSV format</p>
+                                <button class="btn btn-primary btn-sm" id="exportCSV">
+                                    <i class="fas fa-download"></i> Download CSV
+                                </button>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="export-card">
+                                <i class="fas fa-file-pdf"></i>
+                                <h5>Export as PDF</h5>
+                                <p>Generate detailed PDF report</p>
+                                <button class="btn btn-primary btn-sm" id="exportPDF">
+                                    <i class="fas fa-download"></i> Download PDF
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Settings Section -->
+                <section id="settings-section" class="content-section">
+                    <div class="section-header">
+                        <h4><i class="fas fa-cog"></i> System Settings</h4>
+                    </div>
+                    <div class="settings-card">
+                        <div class="settings-group">
+                            <h6>Refresh Settings</h6>
+                            <div class="form-group">
+                                <label>Auto Refresh Interval (seconds)</label>
+                                <input type="number" class="form-control" id="refreshInterval" value="5" min="1"
+                                    max="60">
+                            </div>
+                        </div>
+                        <div class="settings-group">
+                            <h6>Display Settings</h6>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enableAnimations" checked>
+                                <label class="form-check-label">Enable Animations</label>
+                            </div>
+                        </div>
+                        <button class="btn btn-success" id="saveSettings">
+                            <i class="fas fa-save"></i> Save Settings
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Footer -->
+            <footer class="page-footer">
+                <p>&copy; 2026 Electronic Voting Machine System | Real-time Dashboard | All rights reserved</p>
+            </footer>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════════════════════
+         PARTY SELECTION POPUP — Shows only on valid fingerprint scan
+         ═══════════════════════════════════════════════════════════ -->
+    <div id="partyPopupOverlay" class="party-popup-overlay" style="display:none;">
+        <div class="party-popup-card" id="partyPopupCard">
+
+            <!-- Animated top glow bar -->
+            <div class="party-popup-glow"></div>
+
+            <!-- Header -->
+            <div class="party-popup-header">
+                <div class="party-popup-icon">
+                    <i class="fas fa-vote-yea"></i>
+                </div>
+                <h2 class="party-popup-title">Cast Your Vote</h2>
+                <p class="party-popup-sub">Fingerprint verified! Select your political party below.</p>
+
+                <!-- Countdown timer bar -->
+                <div class="party-timer-wrap">
+                    <div class="party-timer-track">
+                        <div class="party-timer-bar" id="partyTimerBar"></div>
+                    </div>
+                    <span class="party-timer-label">Auto-closes in <strong id="partyTimerSec">20</strong>s</span>
+                </div>
+            </div>
+
+            <!-- Party buttons container (populated dynamically) -->
+            <div class="party-grid" id="partyGrid">
+                <!-- Injected by JS -->
+            </div>
+
+            <!-- Voter info strip -->
+            <div class="party-voter-strip">
+                <i class="fas fa-fingerprint"></i>
+                <span id="partyVoterName">Voter Authenticated</span>
+            </div>
+
+            <!-- Dismiss -->
+            <button class="party-dismiss-btn" id="partyDismissBtn">
+                <i class="fas fa-times-circle"></i> Skip / Close
+            </button>
+
+        </div>
+    </div>
+
+    <style>
+        /* ── Overlay ── */
+        .party-popup-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(6, 10, 30, 0.82);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            animation: overlayFadeIn 0.4s ease forwards;
+        }
+
+        @keyframes overlayFadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* ── Card ── */
+        .party-popup-card {
+            position: relative;
+            background: linear-gradient(145deg, #0f172a, #1e293b);
+            border: 1px solid rgba(99, 179, 237, 0.18);
+            border-radius: 24px;
+            width: min(92vw, 560px);
+            padding: 0 0 28px 0;
+            box-shadow:
+                0 0 60px rgba(59, 130, 246, 0.15),
+                0 30px 80px rgba(0, 0, 0, 0.5);
+            animation: cardSlideUp 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+            overflow: hidden;
+        }
+
+        @keyframes cardSlideUp {
+            from {
+                transform: translateY(60px) scale(0.93);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* ── Top glow strip ── */
+        .party-popup-glow {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6, #06b6d4, #3b82f6);
+            background-size: 200% 100%;
+            animation: glowShift 2.5s linear infinite;
+        }
+
+        @keyframes glowShift {
+            0% {
+                background-position: 0% 0%;
+            }
+
+            100% {
+                background-position: 200% 0%;
+            }
+        }
+
+        /* ── Header ── */
+        .party-popup-header {
+            padding: 28px 28px 20px;
+            text-align: center;
+        }
+
+        .party-popup-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            color: #fff;
+            margin: 0 auto 16px;
+            box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+            animation: iconPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes iconPulse {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(59, 130, 246, 0.4);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(139, 92, 246, 0.7);
+            }
+        }
+
+        .party-popup-title {
+            font-size: 1.6rem;
+            font-weight: 800;
+            color: #f1f5f9;
+            letter-spacing: -0.03em;
+            margin: 0 0 6px;
+        }
+
+        .party-popup-sub {
+            font-size: 0.88rem;
+            color: #94a3b8;
+            margin: 0 0 20px;
+        }
+
+        /* ── Timer ── */
+        .party-timer-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .party-timer-track {
+            width: 100%;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.08);
+            border-radius: 99px;
+            overflow: hidden;
+        }
+
+        .party-timer-bar {
+            height: 100%;
+            width: 100%;
+            background: linear-gradient(90deg, #3b82f6, #8b5cf6);
+            border-radius: 99px;
+            transition: width 1s linear;
+        }
+
+        .party-timer-label {
+            font-size: 0.78rem;
+            color: #64748b;
+        }
+
+        .party-timer-label strong {
+            color: #38bdf8;
+        }
+
+        /* ── Party grid ── */
+        .party-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+            padding: 4px 28px 20px;
+        }
+
+        @media (max-width: 420px) {
+            .party-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* ── Party button ── */
+        .party-btn {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 20px 14px;
+            border-radius: 16px;
+            border: 2px solid rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.04);
+            cursor: pointer;
+            color: #e2e8f0;
+            transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+            position: relative;
+            overflow: hidden;
+            text-align: center;
+        }
+
+        .party-btn::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--party-color, #3b82f6);
+            opacity: 0;
+            transition: opacity 0.18s ease;
+            border-radius: 14px;
+        }
+
+        .party-btn:hover {
+            transform: translateY(-4px) scale(1.03);
+            border-color: var(--party-color, #3b82f6);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3), 0 0 20px var(--party-color, #3b82f6);
+        }
+
+        .party-btn:hover::before {
+            opacity: 0.12;
+        }
+
+        .party-btn:active {
+            transform: scale(0.97);
+        }
+
+        .party-btn-symbol {
+            font-size: 2rem;
+            z-index: 1;
+        }
+
+        .party-btn-name {
+            font-size: 0.82rem;
+            font-weight: 700;
+            color: #cbd5e1;
+            z-index: 1;
+            line-height: 1.2;
+        }
+
+        .party-btn-party {
+            font-size: 0.72rem;
+            color: #64748b;
+            z-index: 1;
+        }
+
+        /* ── Voted state ── */
+        .party-btn.voted-success {
+            border-color: #22c55e !important;
+            background: rgba(34, 197, 94, 0.15) !important;
+            animation: votedFlash 0.5s ease;
+        }
+
+        @keyframes votedFlash {
+            0% {
+                transform: scale(1.0);
+            }
+
+            40% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1.0);
+            }
+        }
+
+        /* ── Voter strip ── */
+        .party-voter-strip {
+            margin: 0 28px 16px;
+            padding: 10px 16px;
+            background: rgba(59, 130, 246, 0.08);
+            border: 1px solid rgba(59, 130, 246, 0.15);
+            border-radius: 10px;
+            font-size: 0.83rem;
+            color: #7dd3fc;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .party-voter-strip i {
+            font-size: 1rem;
+            color: #38bdf8;
+        }
+
+        /* ── Dismiss btn ── */
+        .party-dismiss-btn {
+            display: block;
+            margin: 0 auto;
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #475569;
+            font-size: 0.8rem;
+            padding: 7px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .party-dismiss-btn:hover {
+            color: #94a3b8;
+            border-color: rgba(255, 255, 255, 0.25);
+        }
+
+        /* ── Overlay hide ── */
+        .party-popup-overlay.hiding {
+            animation: overlayFadeOut 0.35s ease forwards;
+        }
+
+        @keyframes overlayFadeOut {
+            from {
+                opacity: 1;
+            }
+
+            to {
+                opacity: 0;
+            }
+        }
+    </style>
+
+    <!-- Socket.io -->
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <!-- Dashboard JS -->
+    <script src="js/dashboard.js"></script>
+</body>
+
+</html>
